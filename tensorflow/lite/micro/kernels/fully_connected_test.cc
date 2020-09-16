@@ -13,6 +13,35 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ==============================================================================*/
 
+/* Copyright 2020 The Qualcomm Innovation Center, Inc. All Rights Reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted (subject to the limitations in the disclaimer
+below) provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+* Neither the name of Qualcomm Innovation Center, Inc. nor the names of its
+  contributors may be used to endorse or promote products derived from this
+  software without specific prior written permission.
+
+NO EXPRESS OR IMPLIED LICENSES TO ANY PARTY'S PATENT RIGHTS ARE GRANTED BY
+THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT
+NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+==============================================================================*/
+
 #include <cstddef>
 #include <cstdint>
 
@@ -917,6 +946,57 @@ TF_LITE_MICRO_TEST(SimpleTest4DInputQuantizedInt8OutputMultiplierGreaterThan1) {
       F2QS(59, output_min, output_max), F2QS(60, output_min, output_max),
   };
   const int output_dims_data[] = {2, 2, 3};
+
+  const int output_dims_count = 6;
+  int8_t output_data[output_dims_count];
+  TF_LITE_MICRO_EXPECT_EQ(
+      tflite::testing::TestFullyConnectedQuantized<int8_t>(
+          input_dims_data, input_data, input_min, input_max, weights_dims_data,
+          weights_data, weights_min, weights_max, bias_dims_data, bias_data,
+          bias_scale, expected_output_data, output_dims_data, output_min,
+          output_max, kTfLiteActNone, output_data),
+      kTfLiteOk);
+}
+
+TF_LITE_MICRO_TEST(HexagonTestQuantizedInt8) {
+  using tflite::testing::F2Q32;
+  using tflite::testing::F2QS;
+
+  const float input_min = -63.5f;
+  const float input_max = 64.0f;
+  const float weights_min = -64.0f;
+  const float weights_max = 63.5f;
+  const float bias_scale = 0.25f;
+  const float output_min = -127.0f;
+  const float output_max = 128.0f;
+
+  const int input_dims_data[] = {2, 2, 8};
+  const int8_t input_data[] = {
+    1,2,3,-4,2,12,-7,8,
+    -2,3,10,1,5,6,6,8,
+    1,2,3,4,5,6,1,5,
+    2,-8,3,2,5,3,7,8,
+    1,4,5,16,-2,3,4,8
+  };
+  const int weights_dims_data[] = {2, 4, 8};
+  const int8_t weights_data[] = {
+    1,2,3,-4,2,16,-7,8,
+    -2,3,14,1,4,6,7,8,
+    1,2,3,4,5,6,1,8,
+    2,-8,3,2,5,3,7,8,
+    1,4,5,16,-2,3,47,8,
+    2,-81,3,24,5,3,7,8,
+    1,2,3,-4,2,12,-7,8,
+    6,6,8,8,1,2,3,4
+  };
+  const int bias_dims_data[] = {1, 4};
+  const int32_t bias_data[] = {
+    4,8,12,16
+  };
+  const int8_t expected_output_data[] = {
+    90,46,44,21,45,91,52,47
+  };
+  const int output_dims_data[] = {2, 2, 4};
 
   const int output_dims_count = 6;
   int8_t output_data[output_dims_count];
