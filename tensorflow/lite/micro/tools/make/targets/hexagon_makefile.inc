@@ -99,6 +99,7 @@ ifeq ($(TARGET), hexagon)
     -fomit-frame-pointer \
     -fpermissive \
     -funsigned-char \
+    -G0 \
     -mcpu=$(HEXAGON_CPU_VER) \
     -m$(HEXAGON_CPU_VER)
 
