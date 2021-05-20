@@ -52,6 +52,7 @@ PLATFORM_ARGS = \
   -DHEXAGON \
   -Wall \
   -Wextra \
+  -Wno-double-promotion \
   -Wno-missing-field-initializers \
   -Wno-sign-compare \
   -Wno-unused-parameter \
